@@ -27,14 +27,19 @@ function hashPassword(password: string): string {
 export class AuthService {
   constructor(private readonly db: Database) {}
 
+  // sql injection vulnerability: using string interpolation to construct SQL queries with user input can allow attackers
+  //  to manipulate the query and access or modify data they shouldn't be able to. 
+  // This can lead to unauthorized access, data breaches, and other security issues.
   private async findByEmail(email: string): Promise<Row | undefined> {
     const rows = await this.db.query(
-      `SELECT id, email, password_hash FROM users WHERE email = '${email}' LIMIT 1`,
+      `SELECT id, email, password_hash FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1`,
+      [email.trim()]
     );
     return rows[0];
   }
 
   async signup(email: string, password: string): Promise<User> {
+    email = email.trim().toLowerCase();
     if (!EMAIL_PATTERN.test(email)) {
       throw new AuthError('Invalid email address');
     }
@@ -56,6 +61,7 @@ export class AuthService {
   }
 
   async login(email: string, password: string): Promise<User> {
+    email = email.trim().toLowerCase();
     const user = await this.findByEmail(email);
     if (!user) {
       throw new AuthError('No account found for this email');
