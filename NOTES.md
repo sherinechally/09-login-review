@@ -9,4 +9,10 @@ Review it as if it were a pull request going to production.(doing)
 List the problems you find by severity, fix the most important ones and add tests for them.
 
 Issues:
+1. SQL Injection
+2. Unsalted SHA-256
+3. Duplicate Registration
+4. Login Account
+5. Email normalization
+
 
